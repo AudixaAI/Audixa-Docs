@@ -10,17 +10,25 @@ In Studio, open [Profile → API](https://audixa.ai/api), select **Create API ke
 
 ## Set the base URL
 
-For the v1 production launch, set the base URL once on your server.
+<CodeGroup>
 
-```bash
+```text Production
+https://api.audixa.ai/v1
+```
+
+```bash Shell
 export AUDIXA_BASE_URL="https://api.audixa.ai/v1"
 ```
+
+</CodeGroup>
 
 For a test environment, use the base URL shown in [Profile → API](https://audixa.ai/api) for that environment. Omit the trailing slash.
 
 ## Check your connection
 
-This request reads your balance without generating audio.
+Open [Get credits](/developer/credits) and select **Try it**. Paste only your key in the bearer token field and select **Send**. The playground sends the request through Mintlify’s proxy. Reading your balance is free. Sending a speech or conversation request uses credits.
+
+To check your key directly from your server, run this command.
 
 ```bash
 curl --fail "$AUDIXA_BASE_URL/credits" \

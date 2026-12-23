@@ -45,11 +45,24 @@ html.dark {
 #sidebar [aria-current="page"] {text-shadow:none;font-weight:550}
 #sidebar [aria-current="page"],#table-of-contents [aria-current="location"],#content [role=tab][aria-selected=true] {color:var(--ax-accent)}
 #sidebar [aria-current="page"] svg {background-color:var(--ax-accent)}
-#api-playground-2-operation-page h2 {font-size:23px;font-weight:550;letter-spacing:-.03em;color:var(--ax-ink)}
-.ax-route {display:flex;align-items:center;gap:13px;padding:13px 16px;border-radius:14px;border:1px solid var(--ax-line);background:var(--ax-stage);font:500 14px/1.5 ui-monospace,monospace;color:var(--ax-ink)}
-.ax-route b {color:var(--ax-accent);font-size:12px}
-.ax-route span {min-width:0;overflow-wrap:anywhere;user-select:all}
-#content .ax-route span code {font:inherit;color:inherit;white-space:normal;background:none;border:none;padding:0}
+
+/* Keep Mintlify’s full URL and copy control visible alongside Try it. */
+#api-playground-2-operation-page :has(> .tryit-button) {container-type:inline-size}
+#api-playground-2-operation-page .method-pill + div {padding-right:32px}
+#api-playground-2-operation-page .method-pill + div > .group {margin-inline:0;gap:0}
+#api-playground-2-operation-page .method-pill + div > .group > .absolute {display:block}
+@container (max-width:550px) {
+  #api-playground-2-operation-page .method-pill + div {flex-direction:column;align-items:flex-start}
+  #api-playground-2-operation-page .method-pill + div .text-sm {font-size:12px}
+}
+@container (max-width:365px) {
+  #api-playground-2-operation-page div:has(> .method-pill) {flex-direction:column;align-items:flex-start;gap:4px}
+  #api-playground-2-operation-page .method-pill + div {max-width:100%;padding-right:0;letter-spacing:-.025em}
+  #api-playground-2-operation-page .method-pill + div > .group > .absolute {top:2px;padding-block:5px}
+}
+@media (max-width:420px) {
+  #api-playground-2-operation-page .api-section-heading > .flex {flex-wrap:wrap;row-gap:8px}
+}
 #navbar .nav-logo {height:26px;width:auto}
 
 /* A prerecorded example. The mask follows Hannah’s recorded waveform. */
