@@ -1,0 +1,979 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Audixa API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.audixa.ai/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/voices": {
+      "get": {
+        "summary": "List voices",
+        "operationId": "listVoices",
+        "responses": {
+          "200": {
+            "description": "Available voices and supported languages. The example shows a shortened list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceList"
+                },
+                "example": {
+                  "voices": [
+                    {
+                      "id": "hannah",
+                      "name": "Hannah",
+                      "kind": "built_in",
+                      "gender": "female"
+                    },
+                    {
+                      "id": "aakash-en",
+                      "name": "Aakash",
+                      "kind": "library",
+                      "gender": "male",
+                      "language": "en-IN",
+                      "accent": "Indian English"
+                    }
+                  ],
+                  "languages": [
+                    "en",
+                    "hi",
+                    "es",
+                    "ja"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Maintenance"
+          }
+        }
+      }
+    },
+    "/credits": {
+      "get": {
+        "summary": "Get credits",
+        "operationId": "getCredits",
+        "responses": {
+          "200": {
+            "description": "Current balance shared by Studio and the API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "credits"
+                  ],
+                  "properties": {
+                    "credits": {
+                      "type": "integer",
+                      "description": "Prepaid credits available to spend. Audixa excludes credits held for unfinished recordings and releases unused holds after processing.",
+                      "example": 12345
+                    }
+                  }
+                },
+                "example": {
+                  "credits": 12345
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Maintenance"
+          }
+        }
+      }
+    },
+    "/speech": {
+      "post": {
+        "summary": "Generate speech",
+        "operationId": "generateSpeech",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Speech"
+              },
+              "example": {
+                "voice": "hannah",
+                "text": "You came back.",
+                "style": "Relieved",
+                "speed": "normal",
+                "language": "en",
+                "format": "mp3"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/Accepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "Check the field names, voice IDs, script limits and options. Unknown body fields are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid",
+                    "message": "One of the voices can't be used.",
+                    "fields": {
+                      "voice": "Choose another voice."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/conversation": {
+      "post": {
+        "summary": "Generate conversation",
+        "operationId": "generateConversation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Conversation"
+              },
+              "example": {
+                "turns": [
+                  {
+                    "voice": "elena",
+                    "text": "Did we miss it?"
+                  },
+                  {
+                    "voice": "silas",
+                    "text": "Look up.",
+                    "style": "Whispering",
+                    "speed": "slow"
+                  }
+                ],
+                "language": "en",
+                "format": "wav"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/Accepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "Check the field names, voice IDs, script limits and options. Unknown body fields are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid",
+                    "message": "One of the voices can't be used.",
+                    "fields": {
+                      "turns.1.voice": "Choose another voice."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/generations/{id}": {
+      "get": {
+        "summary": "Get generation",
+        "operationId": "getGeneration",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID from [Generate speech](/developer/speech) or [Generate conversation](/developer/conversation). Only API recordings from this account are accessible.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "141c10bc-af75-42a2-8e09-c36792c331fa"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "Set to `true` to download a completed recording. Leave it out to check status and charges.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "description": "For downloads only. Request a portion of the file in bytes, such as `bytes=0-1023`. Omit for a full download.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recording status by default. With `download=true`, the body contains the MP3 or WAV file and `Content-Disposition` gives its filename.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Generation"
+                },
+                "example": {
+                  "id": "141c10bc-af75-42a2-8e09-c36792c331fa",
+                  "status": "done",
+                  "format": "mp3",
+                  "credits_used": 42,
+                  "audio_url": "https://api.audixa.ai/v1/generations/141c10bc-af75-42a2-8e09-c36792c331fa?download=true",
+                  "expires_at": "2027-01-22T08:00:00Z"
+                }
+              },
+              "audio/mpeg": {},
+              "audio/wav": {}
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment filename for downloads only.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial audio for the requested byte range.",
+            "headers": {
+              "Content-Range": {
+                "description": "Byte interval and total file size.",
+                "schema": {
+                  "type": "string",
+                  "example": "bytes 0-1023/58240"
+                }
+              }
+            },
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Raw audio bytes. Save the response to a file."
+                }
+              },
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Raw audio bytes. Save the response to a file."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "416": {
+            "description": "The requested byte range falls outside the file. Omit the Range header to fetch the entire recording."
+          },
+          "422": {
+            "description": "Check the generation UUID and the boolean download flag.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid",
+                    "message": "Check the details and try again.",
+                    "fields": {
+                      "generation_id": "This isn't valid."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Maintenance"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Use your [Studio API key](/developer/authentication). In Try it, paste just the key. Audixa expects `Authorization: Bearer <key>` on every request."
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "description": "Use a unique value for each recording. Reuse it with the same request on [retries](/developer/rate-limits#retry-safely) to get the original ID and avoid a second charge. Use visible ASCII characters without spaces.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[!-~]+$"
+        }
+      }
+    },
+    "schemas": {
+      "VoiceId": {
+        "type": "string",
+        "description": "Use the exact `id` from [List voices](/developer/voices) or [copy it from Studio](/developer/choosing-a-voice#copy-the-voice-id). A saved voice must be ready and belong to your account.",
+        "minLength": 1,
+        "maxLength": 64,
+        "example": "hannah"
+      },
+      "Style": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Describe how the speaker should sound. Omit this field for the voice’s usual delivery. [Style examples](/developer/voice-direction)",
+        "minLength": 1,
+        "maxLength": 200,
+        "example": "Relieved"
+      },
+      "Speed": {
+        "type": "string",
+        "description": "Guide the speaker’s pace. Pauses and phrasing also affect the duration.",
+        "enum": [
+          "slow",
+          "normal",
+          "fast"
+        ],
+        "default": "normal"
+      },
+      "Language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Spoken language for the entire recording. Use a code from [List voices](/developer/voices), such as `en` or `hi`, or a language ID such as `english`. Omit it for automatic detection.",
+        "minLength": 1,
+        "maxLength": 64,
+        "example": "en"
+      },
+      "OutputFormat": {
+        "type": "string",
+        "description": "File format for the finished recording.",
+        "enum": [
+          "mp3",
+          "wav"
+        ],
+        "default": "mp3"
+      },
+      "Speech": {
+        "type": "object",
+        "required": [
+          "voice",
+          "text"
+        ],
+        "properties": {
+          "voice": {
+            "$ref": "#/components/schemas/VoiceId"
+          },
+          "text": {
+            "type": "string",
+            "description": "Words to read aloud. Starter allows 5,000 characters per request, Creator 20,000 and Pro 60,000. Include spoken text even when using delivery cues.",
+            "minLength": 1,
+            "maxLength": 60000,
+            "example": "You came back."
+          },
+          "style": {
+            "$ref": "#/components/schemas/Style"
+          },
+          "speed": {
+            "$ref": "#/components/schemas/Speed"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "format": {
+            "$ref": "#/components/schemas/OutputFormat"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Turn": {
+        "type": "object",
+        "required": [
+          "voice",
+          "text"
+        ],
+        "properties": {
+          "voice": {
+            "$ref": "#/components/schemas/VoiceId"
+          },
+          "text": {
+            "type": "string",
+            "description": "Words spoken in this turn. Split longer lines into consecutive turns with the same voice.",
+            "minLength": 1,
+            "maxLength": 5000,
+            "example": "Did we miss it?"
+          },
+          "style": {
+            "$ref": "#/components/schemas/Style"
+          },
+          "speed": {
+            "$ref": "#/components/schemas/Speed"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Conversation": {
+        "type": "object",
+        "required": [
+          "turns"
+        ],
+        "properties": {
+          "turns": {
+            "type": "array",
+            "description": "Lines in speaking order. Reuse a voice ID when a speaker returns. Starter allows 50 turns, 4 voices and 5,000 characters in total. Creator allows 200 turns, 10 voices and 20,000 characters. Pro allows 500 turns, 30 voices and 60,000 characters.",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            }
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "format": {
+            "$ref": "#/components/schemas/OutputFormat"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Voice": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Pass this value as `voice` in a speech request or a conversation turn. Saved voices use UUIDs.",
+            "example": "hannah"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name in Studio. Different voices can share a name.",
+            "example": "Hannah"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Source of the voice. Cloned, designed and remixed voices are private to your account.",
+            "enum": [
+              "built_in",
+              "library",
+              "cloned",
+              "designed",
+              "remixed"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "description": "Voice category for built-in and library voices.",
+            "enum": [
+              "female",
+              "male",
+              "neutral"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "Library voices only. The voice’s locale can be more specific than the language codes accepted for generation.",
+            "example": "en-IN"
+          },
+          "accent": {
+            "type": "string",
+            "description": "Library voices only. Describes the regional pronunciation.",
+            "example": "Indian English"
+          }
+        }
+      },
+      "VoiceList": {
+        "type": "object",
+        "required": [
+          "voices",
+          "languages"
+        ],
+        "properties": {
+          "voices": {
+            "type": "array",
+            "description": "Your available saved voices, followed by built-in voices and available library voices.",
+            "items": {
+              "$ref": "#/components/schemas/Voice"
+            }
+          },
+          "languages": {
+            "type": "array",
+            "description": "Supported codes for the `language` field in [speech](/developer/speech) and [conversation](/developer/conversation) requests.",
+            "items": {
+              "type": "string",
+              "example": "en"
+            }
+          }
+        }
+      },
+      "GenerationError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Reason generation stopped. [How to recover](/developer/errors#failed-recordings)",
+            "enum": [
+              "text_refused",
+              "voice_unavailable",
+              "insufficient_minutes",
+              "failed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Explanation of the failure and what to do next."
+          }
+        }
+      },
+      "Generation": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "format",
+          "credits_used",
+          "audio_url",
+          "expires_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Generation ID returned when you submitted the script.",
+            "format": "uuid",
+            "example": "141c10bc-af75-42a2-8e09-c36792c331fa"
+          },
+          "status": {
+            "type": "string",
+            "description": "Poll every two seconds while `queued` or `working`. Stop on `done` or `failed`. A failed job still returns HTTP 200.",
+            "enum": [
+              "queued",
+              "working",
+              "done",
+              "failed"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "description": "Audio format selected at submission. Use this as the file extension.",
+            "enum": [
+              "mp3",
+              "wav"
+            ]
+          },
+          "credits_used": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Credits charged so far, excluding holds. The final charge can include audio made before a text refusal."
+          },
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Authenticated download URL. Send the same bearer token to fetch the file. Null until the recording is ready or when the stored file is gone."
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Time the download expires, in ISO 8601 format. Null when no expiry is set. Download before this time even if the URL is still present."
+          },
+          "error": {
+            "$ref": "#/components/schemas/GenerationError",
+            "description": "Present when the recording failed. Check the code before submitting a new request."
+          }
+        }
+      },
+      "RequestError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable error identifier. Use this to decide how to handle the failure."
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation of the problem."
+              },
+              "fields": {
+                "type": "object",
+                "description": "Validation messages keyed by field path, when available. Array indexes start at zero, so `turns.1.voice` means the second speaker turn.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "retry_after": {
+                "type": "integer",
+                "description": "Seconds to wait before retrying a rate-limited request. Also returned in the `Retry-After` header."
+              }
+            },
+            "description": "Details of the [request error](/developer/errors)."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Accepted": {
+        "description": "Accepted for processing. Save the ID to check progress.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Use this UUID with [Get generation](/developer/generations) to retrieve the status and download the audio.",
+                  "format": "uuid",
+                  "example": "141c10bc-af75-42a2-8e09-c36792c331fa"
+                }
+              }
+            },
+            "example": {
+              "id": "141c10bc-af75-42a2-8e09-c36792c331fa"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "The bearer key is missing, invalid or revoked. Check [authentication](/developer/authentication).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "invalid_api_key",
+                "message": "Supply a valid Audixa API key as a bearer token."
+              }
+            }
+          }
+        }
+      },
+      "PaymentRequired": {
+        "description": "Start a plan (`plan_required`) or add [credits](/developer/credits) to cover the recording (`insufficient_minutes`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "plan_required",
+                "message": "Choose a plan to continue."
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No matching API recording for this account, or the requested download is unfinished, missing or expired.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "not_found",
+                "message": "We couldn't find that."
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "This idempotency key belongs to another script. Use a new key when changing the request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "idempotency_mismatch",
+                "message": "That request was already used for another script."
+              }
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "The JSON body exceeds 1 MiB. Split the script into smaller requests.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "too_large",
+                "message": "That file is too big."
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Wait for the number of seconds in `Retry-After` before trying again. See [rate limits](/developer/rate-limits).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "rate_limited",
+                "message": "Too many tries. Wait a moment and try again.",
+                "retry_after": 10
+              }
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until you can retry.",
+            "schema": {
+              "type": "integer",
+              "example": 10
+            }
+          }
+        }
+      },
+      "Busy": {
+        "description": "You reached a [request limit](/developer/rate-limits) (`rate_limited`) or have too many unfinished recordings (`too_many_generations`). Wait for `Retry-After` seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "rate_limited",
+                "message": "Too many tries. Wait a moment and try again.",
+                "retry_after": 10
+              }
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until you can retry.",
+            "schema": {
+              "type": "integer",
+              "example": 10
+            }
+          }
+        }
+      },
+      "Internal": {
+        "description": "Temporary server error. Reuse the original idempotency key when retrying a submission.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "internal",
+                "message": "Something went wrong on our side. Try again."
+              }
+            }
+          }
+        }
+      },
+      "Maintenance": {
+        "description": "Audixa is undergoing maintenance. Try again later.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "maintenance",
+                "message": "Maintenance in progress."
+              }
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Generation is unavailable or Audixa is undergoing maintenance (`maintenance`). Try again later.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "not_configured",
+                "message": "This isn't available yet."
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "The server could not read the request body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestError"
+            },
+            "example": {
+              "error": {
+                "code": "invalid",
+                "message": "We couldn't read that request."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

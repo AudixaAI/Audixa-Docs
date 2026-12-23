@@ -1,36 +1,16 @@
 ---
 title: Get generation
-api: GET /v1/generations/{id}
+openapi: /openapi.json GET /generations/{id}
 description: "Check a recording’s status, read its final charge and download the audio."
 ---
 
-<div className="ax-route not-prose"><b>GET</b> <span>`https://api.audixa.ai/v1/generations/{id}`</span></div>
+Poll every two seconds until `status` is `done` or `failed`. When `done`, fetch `audio_url` with the same bearer key.
 
-<ParamField path="id" type="string" required>
-  The ID returned by [Generate speech](/developer/speech) or [Generate conversation](/developer/conversation).
-</ParamField>
-<ParamField query="download" type="boolean" default="false">
-  Set to `true` to fetch the completed audio file.
-</ParamField>
+<Accordion title="Download the audio with cURL" icon="download">
+  Set `ID` to the generation UUID. Change the file extension to `.wav` for WAV recordings.
 
-<RequestExample>
-
-```bash cURL
-curl -sS "https://api.audixa.ai/v1/generations/$ID" \
-  -H "Authorization: Bearer $AUDIXA_API_KEY"
-```
-
-</RequestExample>
-
-## Status
-
-The response contains `id`, `status`, `format`, `credits_used`, `audio_url` and `expires_at`. Poll every two seconds while the status is `queued` or `working`. Stop on `done` or `failed`. A failed recording includes an [error](/developer/errors).
-
-## Download
-
-When `audio_url` is present, fetch it with your bearer key. The URL is null before completion and after expiry. Use the file extension that matches `format`.
-
-```bash
-curl --fail "https://api.audixa.ai/v1/generations/$ID?download=true" \
-  -H "Authorization: Bearer $AUDIXA_API_KEY" -o recording.mp3
-```
+  ```bash
+  curl --fail "https://api.audixa.ai/v1/generations/$ID?download=true" \
+    -H "Authorization: Bearer $AUDIXA_API_KEY" -o recording.mp3
+  ```
+</Accordion>

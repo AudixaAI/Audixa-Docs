@@ -11,6 +11,12 @@ The site covers API v1, with Guides and Developer as top-level tabs. The earlier
 
 The player in `snippets/voice-sample.jsx` uses prerecorded public samples from `assets/`. Playing a sample never starts a generation. Developer examples use the base URL and key from Profile → API. Keep real keys out of docs and examples.
 
+## API reference
+
+Edit `openapi.json` for v1 parameters, response fields, examples and errors. Keep the five `developer/` MDX pages for their stable URLs and short usage notes. Check changes against the developer router and tests in the 3.0 backend. Use OpenAPI 3.1 empty media type objects for raw audio alongside JSON on the 200 response so Mintlify preserves the JSON example.
+
+Try it sends requests through Mintlify to the configured API. Sending a speech or conversation request spends credits. Use a mock for local interaction tests.
+
 ## Local checks
 
 Run these commands in this directory with the Mintlify CLI and Python 3 installed.

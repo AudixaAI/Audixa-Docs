@@ -96,8 +96,8 @@ class DocsContractTests(unittest.TestCase):
         published = {page for tab in config["navigation"]["tabs"] for group in tab["groups"] for page in group["pages"]}
         self.assertTrue(published <= page_keys, published - page_keys)
         link_pattern = re.compile(r'href="(/[^"]+)"|\]\((/[^)]+)\)')
-        for page in published:
-            for match in link_pattern.finditer(read(f"{page}.mdx")):
+        for page in [*(f"{key}.mdx" for key in published), "openapi.json"]:
+            for match in link_pattern.finditer(read(page)):
                 target = (match.group(1) or match.group(2)).split("#", 1)[0].strip("/") or "index"
                 self.assertIn(target, published, f"{page} -> /{target}")
 
@@ -125,10 +125,13 @@ class DocsContractTests(unittest.TestCase):
         developer = next(tab for tab in tabs if tab["tab"] == "Developer")
         pages = [read(f"{page}.mdx") for group in developer["groups"] for page in group["pages"]]
         source = "\n".join(pages)
-        self.assertCountEqual(re.findall(r"^api: (.+)$", source, re.M), [
-            "GET /v1/voices", "POST /v1/speech", "POST /v1/conversation",
-            "GET /v1/generations/{id}", "GET /v1/credits",
+        spec = json.loads(read("openapi.json"))
+        routes = [f"{method.upper()} {path}" for path, item in spec["paths"].items() for method in item]
+        self.assertCountEqual(routes, [
+            "GET /voices", "POST /speech", "POST /conversation", "GET /generations/{id}", "GET /credits",
         ])
+        self.assertCountEqual(re.findall(r"^openapi: /openapi\.json (.+)$", source, re.M), routes)
+        source += read("openapi.json")
         for old in ("/v4/", "/v3/", "x-api-key", "voice_id", "audio_format", "streaming"):
             self.assertNotIn(old, source.lower())
         for field in ("Authorization: Bearer", "audio_url", "download=true", "queued", "working", "done", "failed"):
@@ -136,16 +139,49 @@ class DocsContractTests(unittest.TestCase):
 
     def test_production_base_url_matches_the_endpoint_reference(self):
         base = "https://api.audixa.ai/v1"
-        self.assertIn(f"\n{base}\n", read("developer/quickstart.mdx"))
-        self.assertIn(f'export AUDIXA_BASE_URL="{base}"', read("developer/authentication.mdx"))
-        self.assertIn(base, json.loads(read("docs.json"))["markdown"]["instructions"])
-        for page in (ROOT / "developer").glob("*.mdx"):
-            source = read(page)
-            route = re.search(r"^api: (GET|POST) /v1/(\S+)$", source, re.M)
-            if route:
-                self.assertIn(f"`{base}/{route[2]}`", source)
-                self.assertIn("<RequestExample>", source)
-                self.assertIn(f'curl -sS "{base}/{route[2].replace("{id}", "$ID")}"', source)
+        for page in ("developer/quickstart.mdx", "developer/authentication.mdx"):
+            self.assertIn(f"\n{base}\n", read(page))
+            self.assertIn(f'export AUDIXA_BASE_URL="{base}"', read(page))
+        config = json.loads(read("docs.json"))
+        self.assertIn(base, config["markdown"]["instructions"])
+        self.assertEqual(config["api"]["url"], "full")
+        self.assertEqual(config["api"]["playground"]["display"], "interactive")
+        spec = json.loads(read("openapi.json"))
+        self.assertEqual(spec["servers"], [{"url": base}])
+        self.assertEqual(spec["security"], [{"bearerAuth": []}])
+        self.assertEqual(spec["components"]["securitySchemes"]["bearerAuth"]["scheme"], "bearer")
+
+    def test_endpoint_fields_and_examples(self):
+        spec = json.loads(read("openapi.json"))
+        schemas = spec["components"]["schemas"]
+        for name, fields in {
+            "Speech": "voice text style speed language format",
+            "Conversation": "turns language format",
+            "Turn": "voice text style speed",
+            "Voice": "id name kind gender language accent",
+            "Generation": "id status format credits_used audio_url expires_at error",
+            "GenerationError": "code message",
+        }.items():
+            self.assertCountEqual(schemas[name]["properties"], fields.split())
+        for path, item in spec["paths"].items():
+            for method, operation in item.items():
+                with self.subTest(path=path):
+                    responses = operation["responses"]
+                    self.assertTrue({"401", "429"} <= responses.keys())
+                    if method == "post":
+                        self.assertTrue({"402", "409", "413", "422"} <= responses.keys())
+                        self.assertIn("example", operation["requestBody"]["content"]["application/json"])
+                    for response in responses.values():
+                        if "$ref" in response:
+                            response = spec["components"]["responses"][response["$ref"].split("/")[-1]]
+                        content = response.get("content", {})
+                        if "application/json" in content:
+                            self.assertIn("example", content["application/json"])
+        status = spec["paths"]["/generations/{id}"]["get"]["responses"]["200"]["content"]
+        self.assertCountEqual(status, ["application/json", "audio/mpeg", "audio/wav"])
+        done = status["application/json"]["example"]
+        self.assertEqual(done["status"], "done")
+        self.assertEqual(done["audio_url"], f'{spec["servers"][0]["url"]}/generations/{done["id"]}?download=true')
 
     def test_both_landing_pages_have_playable_examples(self):
         for page in ("index.mdx", "developer/quickstart.mdx"):

@@ -11,15 +11,25 @@ import { VoiceSample } from '/snippets/voice-sample.jsx';
 
 ## Base URL
 
-```text
+<CodeGroup>
+
+```text Production
 https://api.audixa.ai/v1
 ```
 
-This is the production base URL for the v1 launch. Set `AUDIXA_BASE_URL` to the URL above. It includes `/v1`, so adding `/speech` gives `https://api.audixa.ai/v1/speech`.
+```bash Shell
+export AUDIXA_BASE_URL="https://api.audixa.ai/v1"
+```
+
+</CodeGroup>
+
+Set `AUDIXA_BASE_URL` on your server. The URL already includes `/v1`, so append just the endpoint path, such as `/speech`.
 
 ## Get your API key
 
 Open [Profile → API](https://audixa.ai/api) in Studio and select **Create API key**. Save the key as `AUDIXA_API_KEY` on your server.
+
+To check your key for free, open [Get credits](/developer/credits), select **Try it**, paste the key in the bearer token field and select **Send**.
 
 ## Generate speech
 
