@@ -56,8 +56,17 @@
     ]
   },
   "api": {
+    "url": "full",
     "playground": {
-      "display": "none"
+      "display": "interactive"
+    },
+    "examples": {
+      "prefill": true,
+      "languages": [
+        "bash",
+        "python",
+        "javascript"
+      ]
     }
   },
   "navigation": {

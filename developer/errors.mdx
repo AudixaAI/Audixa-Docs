@@ -1,22 +1,80 @@
 ---
 title: Errors
 icon: circle-alert
-description: "Check the HTTP status first, then read error.code and error.message."
+description: "Use the HTTP status and error code to decide when to fix a request or retry it."
 ---
 
 ## Request errors
 
-| Status | What to check |
-| --- | --- |
-| 401 | Send your current key in the Authorization header. |
-| 402 | Check your plan and available credits in Studio. |
-| 404 | Check the recording ID. Only API recordings from this account are available. |
-| 409 | A previous request used the same idempotency key with different input. |
-| 422 | Check `error.fields` for invalid text, voice IDs or options. |
-| 429 | Wait for the [retry interval](/developer/rate-limits). |
+A rejected request returns an `error` object. Use `code` in your application and show `message` to the person who can fix the issue. When contacting support, include the `X-Request-ID` response header and keep your API key private.
 
-If a request returns `422` for a voice, [copy the full ID from Studio](/developer/choosing-a-voice#copy-the-voice-id) and check that it appears in [List voices](/developer/voices) with the key you’re using. A custom voice must be ready and belong to the same account as the key.
+<CodeGroup>
+
+```json 422
+{
+  "error": {
+    "code": "invalid",
+    "message": "One of the voices can't be used.",
+    "fields": {
+      "turns.1.voice": "Choose another voice."
+    }
+  }
+}
+```
+
+```json 429
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Too many tries. Wait a moment and try again.",
+    "retry_after": 10
+  }
+}
+```
+
+</CodeGroup>
+
+| Status | Code | What to do |
+| --- | --- | --- |
+| 400 | `invalid` | Check that your client sent a readable request body. |
+| 401 | `invalid_api_key` | Check the [bearer key](/developer/authentication) and replace any revoked key. |
+| 402 | `plan_required`, `insufficient_minutes` | Activate a plan or check [available credits](/developer/credits). |
+| 404 | `not_found` | Use an API recording from this account. For downloads, check completion and expiry. |
+| 405 | `method_not_allowed` | Use the HTTP method shown on the endpoint page. |
+| 409 | `idempotency_mismatch` | Use a fresh idempotency key for a changed request. |
+| 413 | `too_large` | Keep the JSON body within 1 MiB. |
+| 416 | — | Request a byte range within the audio file or omit `Range`. The body can be empty. |
+| 422 | `invalid` | Check `error.fields` when present. In the example, `turns.1.voice` refers to the second turn. |
+| 429 | `rate_limited`, `too_many_generations` | Wait `error.retry_after` seconds before [retrying](/developer/rate-limits). |
+| 500 | `internal` | Retry with the same idempotency key. |
+| 503 | `not_configured`, `maintenance` | Wait until the service is available again. |
+
+For a voice error, [copy the full ID](/developer/choosing-a-voice#copy-the-voice-id) and check that [List voices](/developer/voices) returns it with the same API key.
 
 ## Failed recordings
 
-A request can be accepted and still fail during generation. Read the `error` on [the recording](/developer/generations). For `voice_unavailable`, pick another ID. For `text_refused`, revise the script and check `credits_used` for any completed audio. For `insufficient_minutes`, check your remaining balance.
+[Get generation](/developer/generations) can return HTTP `200` with `status: "failed"`. Stop polling and read the recording’s `error`.
+
+```json Failed recording
+{
+  "id": "141c10bc-af75-42a2-8e09-c36792c331fa",
+  "status": "failed",
+  "format": "mp3",
+  "credits_used": 0,
+  "audio_url": null,
+  "expires_at": null,
+  "error": {
+    "code": "voice_unavailable",
+    "message": "That voice isn't available any more. Choose another one."
+  }
+}
+```
+
+| Code | Next step |
+| --- | --- |
+| `voice_unavailable` | Choose a different voice. |
+| `text_refused` | Revise the script. Check `credits_used` for any audio completed before the refusal. |
+| `insufficient_minutes` | Add credits or shorten the script. |
+| `failed` | Submit a new recording. Audixa released the hold. |
+
+Use a new idempotency key for a new recording. Reusing the original key with the same script can return the failed recording’s ID.

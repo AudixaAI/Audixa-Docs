@@ -1,28 +1,7 @@
 ---
 title: Get credits
-api: GET /v1/credits
+openapi: /openapi.json GET /credits
 description: "Read the amount available to spend across Studio and the API."
 ---
 
-<div className="ax-route not-prose"><b>GET</b> <span>`https://api.audixa.ai/v1/credits`</span></div>
-
-<RequestExample>
-
-```bash cURL
-curl -sS "https://api.audixa.ai/v1/credits" \
-  -H "Authorization: Bearer $AUDIXA_API_KEY"
-```
-
-</RequestExample>
-
-## Response
-
-<ResponseField name="credits" type="integer">
-  Remaining prepaid credits, excluding any amount held for unfinished recordings.
-</ResponseField>
-
-```json 200
-{ "credits": 12345 }
-```
-
-See [Credits and usage](/developer/credits-and-usage) to check charges in Studio.
+Use **Try it** to check your key without spending credits. To review individual charges, see [Credits and usage](/developer/credits-and-usage).
