@@ -1,0 +1,99 @@
+---
+title: "Your first API request"
+sidebarTitle: "Quickstart"
+icon: "zap"
+description: "Turn a line of text into a downloadable MP3 with the Audixa API."
+---
+
+import { VoiceSample } from '/snippets/voice-sample.jsx';
+
+<VoiceSample />
+
+## Base URL
+
+```text
+https://api.audixa.ai/v1
+```
+
+This is the production base URL for the v1 launch. Set `AUDIXA_BASE_URL` to the URL above. It includes `/v1`, so adding `/speech` gives `https://api.audixa.ai/v1/speech`.
+
+## Get your API key
+
+Open [Profile → API](https://audixa.ai/api) in Studio and select **Create API key**. Save the key as `AUDIXA_API_KEY` on your server.
+
+## Generate speech
+
+Try Hannah or [copy another voice ID from Studio](/developer/choosing-a-voice#copy-the-voice-id) and replace `hannah` below. This request uses your [Studio credits](/developer/credits-and-usage).
+
+<CodeGroup>
+
+```bash cURL
+curl -sS "$AUDIXA_BASE_URL/speech" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "voice": "hannah",
+    "text": "You came back. I thought I’d never see you again.",
+    "style": "Relieved"
+  }'
+```
+
+```python Python
+import os
+import requests
+
+base = os.environ["AUDIXA_BASE_URL"]
+headers = {"Authorization": f"Bearer {os.environ['AUDIXA_API_KEY']}"}
+response = requests.post(f"{base}/speech", headers=headers, json={
+    "voice": "hannah",
+    "text": "You came back. I thought I’d never see you again.",
+    "style": "Relieved",
+})
+response.raise_for_status()
+print(response.json()["id"])
+```
+
+```javascript Node.js
+const { AUDIXA_BASE_URL, AUDIXA_API_KEY } = process.env;
+const response = await fetch(`${AUDIXA_BASE_URL}/speech`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${AUDIXA_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    voice: "hannah",
+    text: "You came back. I thought I’d never see you again.",
+    style: "Relieved",
+  }),
+});
+if (!response.ok) throw new Error(await response.text());
+console.log((await response.json()).id);
+```
+
+</CodeGroup>
+
+Audixa returns `202 Accepted` with an `id`. Save it to check the recording.
+
+## Check progress
+
+Replace the example ID below with the one you received. Check every two seconds while the status is `queued` or `working`.
+
+```bash
+ID="your-generation-id"
+curl -sS "$AUDIXA_BASE_URL/generations/$ID" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY"
+```
+
+When the status is `done`, copy the `audio_url`. If it’s `failed`, read [the error message](/developer/errors) before you try again.
+
+## Download the MP3
+
+Use the same key to fetch the file. You can also play it in [Studio History](https://audixa.ai/history).
+
+```bash
+curl --fail "$AUDIXA_BASE_URL/generations/$ID?download=true" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY" -o hannah.mp3
+```
+
+Try [another voice](/developer/choosing-a-voice) or [write a conversation](/developer/dialogue).

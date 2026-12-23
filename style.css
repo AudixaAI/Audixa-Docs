@@ -1,0 +1,83 @@
+/* Audixa Studio colours and type. Mintlify owns the layout, navigation and code blocks. */
+:root {
+  --ax-ink:#1d1b19;
+  --ax-secondary:#49463f;
+  --ax-muted:#68645d;
+  --ax-line:rgba(35,27,20,.12);
+  --ax-stage:#f4f2ed;
+  --ax-accent:#ae3909;
+  --ax-dot:#928c83;
+  --ax-orange:#ff6b2c;
+}
+html.dark {
+  --ax-ink:#f3f1ec;
+  --ax-secondary:#d2cfc8;
+  --ax-muted:#a09d96;
+  --ax-line:rgba(255,255,255,.1);
+  --ax-stage:#151515;
+  --ax-accent:#ff8148;
+  --ax-dot:#88827a;
+}
+#header #page-title {
+  color:var(--ax-ink);
+  font-size:clamp(32px,3.1vw,44px);
+  line-height:1.1;
+  font-weight:560;
+  letter-spacing:-.044em;
+}
+#header .eyebrow {color:var(--ax-accent);font-weight:500}
+#header .prose p {color:var(--ax-muted);font-size:17px}
+#content {color:var(--ax-secondary);line-height:1.65}
+#content :is(h2,h3) {color:var(--ax-ink);font-weight:550;letter-spacing:-.03em}
+#content h2 {font-size:24px;line-height:1.25;margin:1.55em 0 .6em}
+#content h2+p {margin-top:0}
+#content :not(pre)>code {border-radius:6px;font-weight:450}
+#content .code-block,#content .code-group {border-radius:16px}
+#sidebar-content a,#table-of-contents a {font-weight:440}
+#sidebar-content .sidebar-group-header {letter-spacing:-.012em;font-weight:550}
+#navbar a[href="https://audixa.ai/speech"] {border-radius:999px;background:var(--ax-orange);color:#160a03;font-weight:600}
+#navbar a[href="https://audixa.ai/speech"]:hover,.ax-player button:hover {background:#ff8148}
+#navbar a[href="https://audixa.ai/speech"] :is(span,svg) {color:inherit}
+#navbar a[href="https://audixa.ai/speech"] > span {background:none}
+#sidebar .method-nav-pill > span {font-size:10px;line-height:13px;font-weight:600;border-radius:5px;letter-spacing:0;background:var(--ax-line);color:var(--ax-secondary)}
+#sidebar [id="/developer/speech"] .method-nav-pill > span,
+#sidebar [id="/developer/conversation"] .method-nav-pill > span {color:var(--ax-accent);background:rgb(255 107 44 / .12)}
+#sidebar [aria-current="page"] {text-shadow:none;font-weight:550}
+#sidebar [aria-current="page"],#table-of-contents [aria-current="location"],#content [role=tab][aria-selected=true] {color:var(--ax-accent)}
+#sidebar [aria-current="page"] svg {background-color:var(--ax-accent)}
+#api-playground-2-operation-page h2 {font-size:23px;font-weight:550;letter-spacing:-.03em;color:var(--ax-ink)}
+.ax-route {display:flex;align-items:center;gap:13px;padding:13px 16px;border-radius:14px;border:1px solid var(--ax-line);background:var(--ax-stage);font:500 14px/1.5 ui-monospace,monospace;color:var(--ax-ink)}
+.ax-route b {color:var(--ax-accent);font-size:12px}
+.ax-route span {min-width:0;overflow-wrap:anywhere;user-select:all}
+#content .ax-route span code {font:inherit;color:inherit;white-space:normal;background:none;border:none;padding:0}
+#navbar .nav-logo {height:26px;width:auto}
+
+/* A prerecorded example. The mask follows Hannah’s recorded waveform. */
+.ax-sample {
+  color:var(--ax-ink);
+  background:var(--ax-stage);
+  padding:22px 25px;
+  border-radius:23px;
+  margin:0 0 32px;
+  border:1px solid var(--ax-line);
+}
+.ax-sample .ax-voice,.ax-sample .ax-player {display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.3}
+.ax-sample .ax-avatar {flex:none;border-radius:50%;width:36px;height:36px;background:url("/assets/hannah.webp") center/cover}
+.ax-sample .ax-voice strong {font-weight:550;color:var(--ax-ink);font-size:16px}
+.ax-voice span,.ax-player span {color:var(--ax-muted)}
+.ax-voice span.ax-mood {margin-left:auto;padding:5px 11px;border-radius:99px;border:1px solid var(--ax-line);font-size:13px;color:var(--ax-secondary)}
+.ax-script {font-size:clamp(20px,1.7vw,25px);letter-spacing:-.028em;line-height:1.35;font-weight:450;margin:18px 0}
+.ax-player button {display:grid;place-items:center;color:#160a03;background:var(--ax-orange);width:44px;height:44px;border-radius:50%;flex:none;cursor:pointer}
+.ax-player button:focus-visible {outline:2px solid var(--ax-accent);outline-offset:4px}
+.ax-player span {font-size:13px;font-variant-numeric:tabular-nums}
+.ax-wave {flex:1;height:52px;background:var(--ax-dot);mask:url('/assets/wave.svg') center/100% 100% no-repeat}
+.ax-wave.ax-excited {mask-image:url("/assets/wave-excited.svg")}
+.ax-wave div {height:100%;background:var(--ax-orange)}
+.ax-player audio {display:none}
+@media(max-width:640px) {
+  .ax-sample {padding:16px 18px;border-radius:18px}
+  .ax-sample .ax-voice,.ax-sample .ax-player {gap:9px}
+  .ax-wave {height:38px}
+  .ax-player button {width:40px;height:40px}
+  #content h2 {font-size:22px}
+}

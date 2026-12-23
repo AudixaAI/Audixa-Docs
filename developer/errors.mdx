@@ -1,0 +1,22 @@
+---
+title: Errors
+icon: circle-alert
+description: "Check the HTTP status first, then read error.code and error.message."
+---
+
+## Request errors
+
+| Status | What to check |
+| --- | --- |
+| 401 | Send your current key in the Authorization header. |
+| 402 | Check your plan and available credits in Studio. |
+| 404 | Check the recording ID. Only API recordings from this account are available. |
+| 409 | A previous request used the same idempotency key with different input. |
+| 422 | Check `error.fields` for invalid text, voice IDs or options. |
+| 429 | Wait for the [retry interval](/developer/rate-limits). |
+
+If a request returns `422` for a voice, [copy the full ID from Studio](/developer/choosing-a-voice#copy-the-voice-id) and check that it appears in [List voices](/developer/voices) with the key you’re using. A custom voice must be ready and belong to the same account as the key.
+
+## Failed recordings
+
+A request can be accepted and still fail during generation. Read the `error` on [the recording](/developer/generations). For `voice_unavailable`, pick another ID. For `text_refused`, revise the script and check `credits_used` for any completed audio. For `insufficient_minutes`, check your remaining balance.

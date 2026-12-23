@@ -1,111 +1,38 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Audixa Documentation",
+  "name": "Audixa Docs",
+  "description": "Learn to use Audixa Studio or build speech and conversations into your application.",
+  "markdown": {
+    "instructions": "For MCP setup, read https://audixa.ai/agents.md first. Account connections are in preview. Never request an API key for MCP. The production base URL for the v1 launch is https://api.audixa.ai/v1. For testing, use the base URL in Profile → API for that environment. Audio generation spends prepaid Studio credits. Only submit a recording when the user asks for it. Reuse the same Idempotency-Key on retries and poll the original generation ID."
+  },
   "colors": {
-    "primary": "#6366F1",
-    "light": "#818CF8",
-    "dark": "#4F46E5"
+    "primary": "#FF6B2C",
+    "light": "#FF8148",
+    "dark": "#B13B09"
   },
-  "api": {
-    "mdx": {
-      "server": "https://api.audixa.ai/v3",
-      "auth": {
-        "method": "key",
-        "name": "x-api-key"
-      }
+  "appearance": {
+    "default": "dark"
+  },
+  "background": {
+    "color": {
+      "light": "#FCFBF8",
+      "dark": "#0A0A0A"
     }
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "tabs": [
-      {
-        "tab": "Guides",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "pages": [
-              "index",
-              "quickstart"
-            ]
-          },
-          {
-            "group": "API Guides",
-            "pages": [
-              "guides/authentication",
-              "guides/rate-limits",
-              "guides/error-codes",
-              "guides/pricing",
-              "guides/voice-library",
-              "guides/ai-models"
-            ]
-          },
-          {
-            "group": "Language Examples",
-            "pages": [
-              "sdks/python",
-              "sdks/nodejs"
-            ]
-          },
-          {
-            "group": "Dashboard",
-            "pages": [
-              "features/tts",
-              "features/custom-voices",
-              "features/generations",
-              "features/billing",
-              "features/account",
-              "features/affiliate"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API Reference",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": [
-              "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "Endpoints",
-            "pages": [
-              "api-reference/tts",
-              "api-reference/generation",
-              "api-reference/history",
-              "api-reference/voices"
-            ]
-          },
-          {
-            "group": "Streaming",
-            "pages": [
-              "api-reference/streaming"
-            ]
-          }
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Dashboard",
-          "href": "https://audixa.ai/app",
-          "icon": "gauge"
-        },
-        {
-          "anchor": "Website",
-          "href": "https://audixa.ai",
-          "icon": "globe"
-        }
-      ]
-    }
+  "fonts": {
+    "family": "Geist",
+    "source": "/assets/geist-latin.woff2",
+    "format": "woff2"
+  },
+  "icons": {
+    "library": "lucide"
   },
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
+  "favicon": "/favicon.svg",
   "navbar": {
     "links": [
       {
@@ -115,21 +42,100 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Get Started",
-      "href": "https://audixa.ai/app"
+      "label": "Open Studio",
+      "href": "https://audixa.ai/speech"
     }
+  },
+  "search": {
+    "prompt": "Search docs"
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
+      "copy",
+      "view"
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "none"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "studio/voices",
+              "studio/style",
+              "studio/mcp"
+            ]
+          },
+          {
+            "group": "Create audio",
+            "pages": [
+              "studio/conversations",
+              "studio/history"
+            ]
+          },
+          {
+            "group": "Custom voices",
+            "pages": [
+              "studio/design",
+              "studio/clone"
+            ]
+          },
+          {
+            "group": "Your account",
+            "pages": [
+              "studio/billing",
+              "studio/account"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "developer/quickstart",
+              "developer/authentication",
+              "developer/credits-and-usage"
+            ]
+          },
+          {
+            "group": "Working with audio",
+            "pages": [
+              "developer/choosing-a-voice",
+              "developer/voice-direction",
+              "developer/dialogue"
+            ]
+          },
+          {
+            "group": "API reference",
+            "pages": [
+              "developer/voices",
+              "developer/speech",
+              "developer/conversation",
+              "developer/generations",
+              "developer/credits"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "developer/errors",
+              "developer/rate-limits"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "footer": {
     "socials": {

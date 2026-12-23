@@ -1,0 +1,11 @@
+# Archived dashboard and API pages
+/api-reference/
+/features/
+/guides/
+/sdks/
+/quickstart.mdx
+/changelog.mdx
+
+# Repository files
+/README.md
+/test_docs_contract.py

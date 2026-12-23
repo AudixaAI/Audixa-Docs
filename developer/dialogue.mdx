@@ -1,0 +1,27 @@
+---
+title: Write a conversation
+icon: messages-square
+description: "Give each speaker a voice and receive one audio file."
+---
+
+## Write the turns
+
+[Copy a voice ID from Studio](/developer/choosing-a-voice#copy-the-voice-id) for each speaker. Pass the lines in speaking order and reuse the same ID whenever a speaker returns. Set the language and output format once for the whole recording.
+
+```bash
+curl -sS "$AUDIXA_BASE_URL/conversation" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "format": "wav",
+    "turns": [
+      {"voice": "elena", "text": "Did we miss it?"},
+      {"voice": "silas", "text": "Look up.", "style": "Whispering"},
+      {"voice": "elena", "text": "Oh, there it is!"}
+    ]
+  }'
+```
+
+## Save the recording
+
+Use the returned ID to [check progress](/developer/generations). When the status is `done`, download the WAV from `audio_url` with your bearer key.

@@ -1,0 +1,68 @@
+---
+title: Generate speech
+api: POST /v1/speech
+description: "Read a script in one voice and return a generation ID."
+---
+
+<div className="ax-route not-prose"><b>POST</b> <span>`https://api.audixa.ai/v1/speech`</span></div>
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://api.audixa.ai/v1/speech" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "voice": "hannah",
+    "text": "You came back.",
+    "style": "Relieved"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 202
+{
+  "id": "141c10bc-af75-42a2-8e09-c36792c331fa"
+}
+```
+
+</ResponseExample>
+
+## Headers
+
+<ParamField header="Authorization" type="string" required>
+  Send `Bearer` followed by your [API key](/developer/authentication).
+</ParamField>
+<ParamField header="Idempotency-Key" type="string">
+  Reuse this value when [retrying](/developer/rate-limits) the same request.
+</ParamField>
+
+## Body
+
+<ParamField body="voice" type="string" required>
+  A voice ID such as `hannah`. [Copy it from Studio](/developer/choosing-a-voice#copy-the-voice-id) or get it from [List voices](/developer/voices).
+</ParamField>
+<ParamField body="text" type="string" required>
+  The words to read. Each request can contain up to 5,000 characters on Starter, 20,000 on Creator or 60,000 on Pro.
+</ParamField>
+<ParamField body="style" type="string">
+  A direction of up to 200 characters, such as “Quiet and relieved”.
+</ParamField>
+<ParamField body="speed" type="string" default="normal">
+  Choose `slow`, `normal` or `fast`.
+</ParamField>
+<ParamField body="language" type="string">
+  A language code such as `en` or `hi`. Omit to detect it automatically.
+</ParamField>
+<ParamField body="format" type="string" default="mp3">
+  Choose `mp3` or `wav`.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="string">
+  On `202 Accepted`, use this ID to [check progress and download the recording](/developer/generations).
+</ResponseField>

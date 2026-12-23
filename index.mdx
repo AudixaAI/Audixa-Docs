@@ -1,69 +1,30 @@
 ---
-title: "Welcome to Audixa"
-description: "Text-to-Speech REST API with plan-based billing and fixed voice previews"
+title: "Your first voiceover"
+sidebarTitle: "Your first voiceover"
+icon: "mic"
+description: "Pick a voice, give it a line to read and download the recording in Studio."
 ---
 
-Audixa converts text into audio through an authenticated REST API. Choose a
-compatible voice and model, submit a generation, and poll its status until the
-audio is ready.
+import { VoiceSample } from '/snippets/voice-sample.jsx';
 
-## Key Features
+<VoiceSample excited />
 
-<Columns cols={3}>
-  <Card title="Voice Catalog" icon="microphone">
-    List the voices available to your account and filter them by compatible model.
-  </Card>
-  <Card title="Asynchronous Generations" icon="arrows-rotate">
-    Submit work without holding a connection open, then track it with a generation ID.
-  </Card>
-  <Card title="Plain REST API" icon="code">
-    Integrate with standard HTTP tools such as native `fetch`, Python `requests`, or cURL.
-  </Card>
-</Columns>
+## Start with a script
 
-## How It Works
+[Open this example in Speech](https://audixa.ai/speech?sample=reunion-excited) to try Hannah’s line with **Excited** already selected. Playing the sample above uses no credits. Generating your own recording requires a [Studio plan](https://audixa.ai/pricing).
 
-Audixa uses an **asynchronous workflow** for audio generation:
+For a new script, open [Speech](https://audixa.ai/speech) and type or paste your words. Start with one or two sentences so you can hear how the voice handles your text.
 
-<Steps>
-  <Step title="Submit Request">
-    Send non-empty text to `POST /v3/tts` with `voice_id`, `model`, and
-    `audio_format`. Each generation is billed for at least 30 characters (8 tokens).
-    The response includes a `generation_id` and status.
-  </Step>
-  <Step title="Poll Status">
-    Request `GET /v3/tts?generation_id=...` until the status is `COMPLETED` or `FAILED`.
-  </Step>
-  <Step title="Use the Audio">
-    A completed response includes `audio_url` for the generated MP3 or WAV file.
-  </Step>
-</Steps>
+## Choose a voice
 
-## Preview Before You Pay
+Select the current voice to [listen to alternatives](/studio/voices). On a phone, open **Settings** first. Leave **Language** on **Auto** or choose the language you want the voice to speak.
 
-Listen to the fixed samples at [audixa.ai/voices](https://audixa.ai/voices) to
-compare voices before purchasing. These samples use pre-generated text; they do
-not accept custom input and do not create a generation.
+Select a phrase and choose **Add style**, or **Edit style** if it already has a style. Try **Calm** on the second sentence and listen for the contrast with the first. [Explore styles and sounds](/studio/style).
 
-<Info>
-  Audixa does not provide free generations or trial credits. Creating audio in
-  the dashboard or API requires either a minimum **$10 top-up** or an active
-  subscription.
-</Info>
+## Generate and download
 
-## Get Started
+1. Under **Output format**, pick **MP3** for a smaller file or **WAV** for editing.
+2. Check the estimate beside **Generate**, then select **Generate**.
+3. When the player appears, press play to listen. Select **Download** to save the recording.
 
-<CardGroup cols={2}>
-  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
-    Create and poll your first authenticated generation.
-  </Card>
-  <Card title="Authentication" icon="key" href="/guides/authentication">
-    Learn how to create and protect an API key.
-  </Card>
-  <Card title="Voice Library" icon="users" href="/guides/voice-library">
-    List available voices and select one compatible with your model.
-  </Card>
-  <Card title="API Reference" icon="terminal" href="/api-reference/introduction">
-    Review endpoints, parameters, response fields, and errors.
-  </Card>
-</CardGroup>
+You can return to it in [History](/studio/history). For a script with more than one speaker, [create a conversation](/studio/conversations).

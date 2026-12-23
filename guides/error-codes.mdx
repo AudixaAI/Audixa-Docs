@@ -108,17 +108,43 @@ Returned when authentication fails.
 
 ### 402 Payment Required
 
-Returned when your account has insufficient balance.
+If the available monthly and top-up balances cannot cover the request, the API
+returns `402 Payment Required` and does not queue the generation.
 
 <ResponseExample>
 ```json 402 Payment Required
 {
-  "detail": "Insufficient Balance"
+  "detail": "Insufficient balance. Cost: $0.0120, wallet: $0.00, topup: $0.00"
 }
 ```
 </ResponseExample>
 
-**Solution:** Add at least $10 or start a subscription in the [Billing Dashboard](https://audixa.ai/app/billing).
+Check the HTTP status before reading the response body.
+
+<CodeGroup>
+```python Python
+response = requests.post(API_URL, headers=headers, json=payload, timeout=30)
+
+if response.status_code == 402:
+    raise RuntimeError("Insufficient balance; open https://audixa.ai/app/billing")
+
+response.raise_for_status()
+```
+
+```javascript JavaScript
+const response = await fetch(API_URL, {
+  method: 'POST',
+  headers,
+  body: JSON.stringify(payload)
+});
+
+if (response.status === 402) {
+  throw new Error('Insufficient balance; open https://audixa.ai/app/billing');
+}
+
+if (!response.ok) throw new Error(await response.text());
+```
+</CodeGroup>
 
 ---
 

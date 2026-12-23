@@ -1,0 +1,19 @@
+---
+title: Rate limits
+icon: gauge
+description: "Space out requests and retry without creating duplicate recordings."
+---
+
+## Limits per minute
+
+- Up to 600 API requests per account, including status checks.
+- Up to 30 voice list requests.
+- Up to 15 API generation submissions on Starter, 60 on Creator or 150 on Pro.
+
+Studio has a separate limit of 30 submissions per minute. Checking progress counts toward the overall API limit and leaves your generation allowance unchanged.
+
+The number of unfinished recordings is also limited. When you receive `429`, wait the number of seconds in `Retry-After`.
+
+## Retry safely
+
+Send a unique `Idempotency-Key` with each new recording. If the connection drops, resend the same request with the same key. Audixa returns the original ID. Reusing a key with a changed script returns `409`. Use 1 to 200 visible ASCII characters without spaces.

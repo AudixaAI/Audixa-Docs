@@ -1,0 +1,39 @@
+---
+title: Generate conversation
+api: POST /v1/conversation
+description: "Queue a multi-speaker script and receive one recording."
+---
+
+<div className="ax-route not-prose"><b>POST</b> <span>`https://api.audixa.ai/v1/conversation`</span></div>
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://api.audixa.ai/v1/conversation" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "turns": [
+      {"voice":"elena","text":"Ready?"},
+      {"voice":"silas","text":"Let’s go!"}
+    ]
+  }'
+```
+
+</RequestExample>
+
+## Body
+
+<ParamField body="turns" type="array" required>
+  Provide one or more lines in speaking order. Each turn requires `voice` and `text`. Set `voice` to the speaker’s [voice ID from Studio](/developer/choosing-a-voice#copy-the-voice-id). Each turn accepts the same `style` and `speed` as [speech](/developer/speech). Each turn can contain up to 5,000 characters. The [plan limits](/studio/billing#recording-limits) apply to the total characters, turns and distinct voices in one conversation.
+</ParamField>
+<ParamField body="language" type="string">
+  Set the language for all speakers or omit it for automatic detection.
+</ParamField>
+<ParamField body="format" type="string" default="mp3">
+  Choose `mp3` or `wav` for the combined recording.
+</ParamField>
+
+## Response
+
+A `202` response contains an `id`. Use it to [retrieve the recording](/developer/generations). Reuse your `Idempotency-Key` if the connection drops before you receive the response.

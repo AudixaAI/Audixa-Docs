@@ -1,43 +1,24 @@
-# Mintlify Starter Kit
+# Audixa Docs
 
-Use the starter kit to get your docs deployed and ready to customize.
+This repository contains the Mintlify site for Audixa. Edit navigation and theme settings in `docs.json` and the shared Studio styles in `style.css`.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+| Tab | Landing page | Other current pages |
+| --- | --- | --- |
+| Guides | `index.mdx` | `studio/` contains website walkthroughs. |
+| Developer | `developer/quickstart.mdx` | `developer/` contains integration examples, the five endpoints and troubleshooting. |
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+The site covers API v1, with Guides and Developer as top-level tabs. The earlier dashboard and API sources remain in this repository for reference. The entries in `.mintignore` keep those pages out of the site.
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+The player in `snippets/voice-sample.jsx` uses prerecorded public samples from `assets/`. Playing a sample never starts a generation. Developer examples use the base URL and key from Profile → API. Keep real keys out of docs and examples.
 
-## Development
+## Local checks
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
+Run these commands in this directory with the Mintlify CLI and Python 3 installed.
 
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
+```sh
+python3 -B -m unittest test_docs_contract
+mint validate
+mint broken-links
 ```
 
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+Use `mint dev --port 3333` for a local preview alongside Studio. Check both tabs, mobile navigation, light and dark modes, voice playback and language tabs. Use `mint export --output ../Audixa-Mintlify.zip` for a static copy outside the repository.

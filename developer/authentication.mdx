@@ -1,0 +1,34 @@
+---
+title: Authentication
+icon: key-round
+description: "Use one private API key for all five endpoints."
+---
+
+## Create your key
+
+In Studio, open [Profile → API](https://audixa.ai/api), select **Create API key** and copy the value. You’ll see the full key once. Store it in a server-side environment variable named `AUDIXA_API_KEY`.
+
+## Set the base URL
+
+For the v1 production launch, set the base URL once on your server.
+
+```bash
+export AUDIXA_BASE_URL="https://api.audixa.ai/v1"
+```
+
+For a test environment, use the base URL shown in [Profile → API](https://audixa.ai/api) for that environment. Omit the trailing slash.
+
+## Check your connection
+
+This request reads your balance without generating audio.
+
+```bash
+curl --fail "$AUDIXA_BASE_URL/credits" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY"
+```
+
+Include that header in every request, even when downloading audio. Keep keys out of browser code, URLs and logs.
+
+## Replace or revoke a key
+
+**Regenerate** invalidates the old key immediately. Update every server that uses it. **Revoke** disables the current key without issuing a replacement. Jobs already accepted continue to run.

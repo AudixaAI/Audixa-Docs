@@ -12,8 +12,16 @@ def read(relative_path):
 
 
 class DocsContractTests(unittest.TestCase):
+    def test_mcp_prompt_and_agent_discovery(self):
+        guide = read("studio/mcp.mdx")
+        self.assertIn("\nAdd the MCP for audixa.ai for text to speech\n", guide)
+        instructions = json.loads(read("docs.json"))["markdown"]["instructions"]
+        for source in (guide, instructions):
+            self.assertIn("https://audixa.ai/agents.md", source)
+        self.assertIn("v1", instructions)
+
     def test_paid_only_sampler_truth_is_consistent(self):
-        pages = [read(path) for path in ("index.mdx", "quickstart.mdx", "guides/pricing.mdx")]
+        pages = [read(path) for path in ("guides/welcome.mdx", "quickstart.mdx", "guides/pricing.mdx")]
         for page in pages:
             self.assertIn("https://audixa.ai/voices", page)
             self.assertRegex(page, r"(?i)\$10 top-up|top-up of at least \*\*\$10")
@@ -85,16 +93,67 @@ class DocsContractTests(unittest.TestCase):
         config = json.loads(read("docs.json"))
         page_keys = {str(path.relative_to(ROOT).with_suffix("")) for path in ROOT.rglob("*.mdx")}
 
-        for tab in config["navigation"]["tabs"]:
-            for group in tab["groups"]:
-                for page in group["pages"]:
-                    self.assertIn(page, page_keys)
-
+        published = {page for tab in config["navigation"]["tabs"] for group in tab["groups"] for page in group["pages"]}
+        self.assertTrue(published <= page_keys, published - page_keys)
         link_pattern = re.compile(r'href="(/[^"]+)"|\]\((/[^)]+)\)')
-        for path in ROOT.rglob("*.mdx"):
-            for match in link_pattern.finditer(path.read_text(encoding="utf-8")):
-                target = (match.group(1) or match.group(2)).split("#", 1)[0].strip("/")
-                self.assertIn(target, page_keys, f"{path.relative_to(ROOT)} -> /{target}")
+        for page in published:
+            for match in link_pattern.finditer(read(f"{page}.mdx")):
+                target = (match.group(1) or match.group(2)).split("#", 1)[0].strip("/") or "index"
+                self.assertIn(target, published, f"{page} -> /{target}")
+
+    def test_guides_and_developer_are_separate(self):
+        navigation = json.loads(read("docs.json"))["navigation"]
+        self.assertNotIn("versions", navigation)
+        tabs = navigation["tabs"]
+        self.assertEqual([tab["tab"] for tab in tabs], ["Guides", "Developer"])
+        guides, developer = [
+            [page for group in tab["groups"] for page in group["pages"]]
+            for tab in tabs
+        ]
+        self.assertTrue(set(guides).isdisjoint(developer))
+        self.assertEqual(guides[0], "index")
+        self.assertEqual(developer[0], "developer/quickstart")
+        self.assertCountEqual(guides, ["index"] + [f"studio/{p.stem}" for p in (ROOT / "studio").glob("*.mdx")])
+        self.assertCountEqual(developer, [f"developer/{p.stem}" for p in (ROOT / "developer").glob("*.mdx")])
+        for page in guides:
+            source = read(f"{page}.mdx")
+            self.assertNotRegex(source, r"(?mi)^api:|^```(?:python|javascript|bash|json)|x-api-key|AUDIXA_API_KEY|/v1/|Bearer |curl -")
+            self.assertIn("https://audixa.ai/", source)
+
+    def test_v1_api_reference_and_quickstart(self):
+        tabs = json.loads(read("docs.json"))["navigation"]["tabs"]
+        developer = next(tab for tab in tabs if tab["tab"] == "Developer")
+        pages = [read(f"{page}.mdx") for group in developer["groups"] for page in group["pages"]]
+        source = "\n".join(pages)
+        self.assertCountEqual(re.findall(r"^api: (.+)$", source, re.M), [
+            "GET /v1/voices", "POST /v1/speech", "POST /v1/conversation",
+            "GET /v1/generations/{id}", "GET /v1/credits",
+        ])
+        for old in ("/v4/", "/v3/", "x-api-key", "voice_id", "audio_format", "streaming"):
+            self.assertNotIn(old, source.lower())
+        for field in ("Authorization: Bearer", "audio_url", "download=true", "queued", "working", "done", "failed"):
+            self.assertIn(field, read("developer/quickstart.mdx"))
+
+    def test_production_base_url_matches_the_endpoint_reference(self):
+        base = "https://api.audixa.ai/v1"
+        self.assertIn(f"\n{base}\n", read("developer/quickstart.mdx"))
+        self.assertIn(f'export AUDIXA_BASE_URL="{base}"', read("developer/authentication.mdx"))
+        self.assertIn(base, json.loads(read("docs.json"))["markdown"]["instructions"])
+        for page in (ROOT / "developer").glob("*.mdx"):
+            source = read(page)
+            route = re.search(r"^api: (GET|POST) /v1/(\S+)$", source, re.M)
+            if route:
+                self.assertIn(f"`{base}/{route[2]}`", source)
+                self.assertIn("<RequestExample>", source)
+                self.assertIn(f'curl -sS "{base}/{route[2].replace("{id}", "$ID")}"', source)
+
+    def test_both_landing_pages_have_playable_examples(self):
+        for page in ("index.mdx", "developer/quickstart.mdx"):
+            self.assertIn("<VoiceSample", read(page))
+        self.assertIn("speech?sample=reunion-excited", read("index.mdx"))
+        for clip in ("hannah.mp3", "hannah-excited.mp3"):
+            self.assertIn(clip, read("snippets/voice-sample.jsx"))
+            self.assertGreater((ROOT / "assets" / clip).stat().st_size, 0)
 
     def test_mdx_frontmatter_and_fences_are_balanced(self):
         for path in ROOT.rglob("*.mdx"):

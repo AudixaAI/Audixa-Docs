@@ -75,43 +75,8 @@ top-up balances, current plan facts, payments, and generation charges.
 
 ## Insufficient Balance
 
-If the available monthly and top-up balances cannot cover the request, the API
-returns `402 Payment Required` and does not queue the generation.
-
-<ResponseExample>
-```json 402 Payment Required
-{
-  "detail": "Insufficient balance. Cost: $0.0120, wallet: $0.00, topup: $0.00"
-}
-```
-</ResponseExample>
-
-Handle the HTTP status directly rather than depending on an Audixa-specific SDK:
-
-<CodeGroup>
-```python Python
-response = requests.post(API_URL, headers=headers, json=payload, timeout=30)
-
-if response.status_code == 402:
-    raise RuntimeError("Insufficient balance; open https://audixa.ai/app/billing")
-
-response.raise_for_status()
-```
-
-```javascript JavaScript
-const response = await fetch(API_URL, {
-  method: 'POST',
-  headers,
-  body: JSON.stringify(payload)
-});
-
-if (response.status === 402) {
-  throw new Error('Insufficient balance; open https://audixa.ai/app/billing');
-}
-
-if (!response.ok) throw new Error(await response.text());
-```
-</CodeGroup>
+If your balance cannot cover a recording, add funds in Billing or choose a subscription.
+For integrations, see [how to handle an insufficient balance](/guides/error-codes#402-payment-required).
 
 ## Adding Funds or Subscribing
 

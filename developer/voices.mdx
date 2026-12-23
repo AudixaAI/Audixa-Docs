@@ -1,0 +1,28 @@
+---
+title: List voices
+api: GET /v1/voices
+description: "Get available voice IDs and supported language codes."
+---
+
+<div className="ax-route not-prose"><b>GET</b> <span>`https://api.audixa.ai/v1/voices`</span></div>
+
+If you only need one ID, you can [copy it directly from Studio](/developer/choosing-a-voice#copy-the-voice-id).
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://api.audixa.ai/v1/voices" \
+  -H "Authorization: Bearer $AUDIXA_API_KEY"
+```
+
+</RequestExample>
+
+## Response
+
+<ResponseField name="voices" type="array">
+  Built-in voices, library voices and your available saved voices. Each entry includes an `id`, `name` and `kind`. Library entries include the language and accent.
+</ResponseField>
+
+<ResponseField name="languages" type="string[]">
+  Language codes accepted by [speech](/developer/speech) and [conversation](/developer/conversation) requests.
+</ResponseField>

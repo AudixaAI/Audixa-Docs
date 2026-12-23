@@ -1,0 +1,31 @@
+---
+title: Choose a voice
+icon: audio-lines
+description: "Copy a built-in or custom voice ID from Studio and use it in speech or conversation requests."
+---
+
+## Copy the voice ID
+
+1. Open [Voice library](https://audixa.ai/voices) for built-in and library voices, or [My voices](https://audixa.ai/voices?in=mine) for voices you’ve designed, changed or cloned. You can also start from [Favourites](https://audixa.ai/voices?in=favourites).
+2. Play a sample to confirm the voice, then select **Voice info** (ⓘ) beside the heart.
+3. Select the copy icon beside **Voice ID**. If your browser blocks clipboard access, select the ID and copy it manually.
+
+For a custom voice, wait until it’s ready and use an API key from the same Studio account.
+
+## Use the ID in a request
+
+Paste the full ID into the `voice` field. For example, Hannah’s ID is `hannah`. A custom voice has a longer ID that includes hyphens.
+
+```json
+{ "voice": "hannah", "text": "The train leaves at seven." }
+```
+
+For a [conversation](/developer/dialogue), use the same ID in each of that speaker’s turns. To look up voices in code, call [List voices](/developer/voices) and use each entry’s `id`. Display names can repeat.
+
+## Change the language
+
+Use a code from `languages` to specify the spoken language. If you omit `language`, Audixa detects it from the text.
+
+```json
+{ "voice": "kabir", "language": "hi", "text": "ट्रेन सात बजे चलेगी।" }
+```
