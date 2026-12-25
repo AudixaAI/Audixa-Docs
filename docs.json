@@ -4,7 +4,7 @@
   "name": "Audixa Docs",
   "description": "Learn to use Audixa Studio or build speech and conversations into your application.",
   "markdown": {
-    "instructions": "For MCP setup, read https://audixa.ai/agents.md first. Account connections are in preview. Never request an API key for MCP. The production base URL for the v1 launch is https://api.audixa.ai/v1. For testing, use the base URL in Profile → API for that environment. Audio generation spends prepaid Studio credits. Only submit a recording when the user asks for it. Reuse the same Idempotency-Key on retries and poll the original generation ID."
+    "instructions": "For MCP setup, read https://audixa.ai/agents.md first. Use https://api.audixa.ai/mcp with Streamable HTTP and browser OAuth. Verify access with get_credits. Never request an API key for MCP. The production base URL for the v1 launch is https://api.audixa.ai/v1. For testing, use the base URL in Profile → API for that environment. Audio generation spends prepaid Studio credits. Only submit a recording when the user asks for it. Reuse the same Idempotency-Key on retries and poll the original generation ID."
   },
   "colors": {
     "primary": "#FF6B2C",
