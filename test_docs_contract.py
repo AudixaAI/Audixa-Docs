@@ -14,10 +14,12 @@ def read(relative_path):
 class DocsContractTests(unittest.TestCase):
     def test_mcp_prompt_and_agent_discovery(self):
         guide = read("studio/mcp.mdx")
-        self.assertIn("\nAdd the MCP for audixa.ai for text to speech\n", guide)
+        self.assertIn("\nAdd https://api.audixa.ai/mcp as the Audixa MCP server for text to speech\n", guide)
         instructions = json.loads(read("docs.json"))["markdown"]["instructions"]
         for source in (guide, instructions):
             self.assertIn("https://audixa.ai/agents.md", source)
+            self.assertIn("https://api.audixa.ai/mcp", source)
+            self.assertNotIn("preview", source.lower())
         self.assertIn("v1", instructions)
 
     def test_paid_only_sampler_truth_is_consistent(self):
