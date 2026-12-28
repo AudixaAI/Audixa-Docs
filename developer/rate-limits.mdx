@@ -1,19 +1,45 @@
 ---
 title: Rate limits
 icon: gauge
-description: "Space out requests and retry without creating duplicate recordings."
+description: "Check your account’s request limits, handle a full queue and retry safely."
 ---
 
 ## Limits per minute
 
-- Up to 600 API requests per account, including status checks.
-- Up to 30 voice list requests.
-- Up to 15 API generation submissions on Starter, 60 on Creator or 150 on Pro.
+Each account can make **600 authenticated API requests per minute** across all five endpoints. This includes status checks, downloads and retries. Two more limits apply within that total.
 
-Studio has a separate limit of 30 submissions per minute. Checking progress counts toward the overall API limit and leaves your generation allowance unchanged.
+| Request | Starter | Creator |
+| --- | ---: | ---: |
+| [List voices](/developer/voices) | 30 | 30 |
+| [Speech](/developer/speech) and [conversation](/developer/conversation) combined | 15 | 60 |
 
-The number of unfinished recordings is also limited. When you receive `429`, wait the number of seconds in `Retry-After`.
+For example, 10 speech requests on Starter leave room for five conversation requests in the same minute. Polling [Get generation](/developer/generations) only counts toward the 600 total. Check each recording every two seconds and stop when it reaches `done` or `failed`.
+
+Legacy Starter follows Creator’s submission limit. A complimentary plan uses its assigned tier’s limits while active. See [API access](/developer/credits-and-usage#api-access) for what you can do without a plan.
+
+## Script limits
+
+| Per generation | Starter | Creator |
+| --- | ---: | ---: |
+| Total characters | 5,000 | 20,000 |
+| Conversation turns | 50 | 200 |
+| Distinct voices | 4 | 10 |
+
+Each conversation turn can contain up to 5,000 characters. The total character limit applies across all turns. A script over the limit returns `422`. Shorten it or split it into separate recordings before resubmitting.
+
+## Handle a 429
+
+Read `error.code` to decide what to do. Wait at least the number of seconds in the `Retry-After` header, also returned as `error.retry_after`.
+
+<AccordionGroup>
+  <Accordion title="rate_limited">
+    The account hit a request limit. Slow down submissions, cache the voice list or space out status checks. Repeating a submission with the same idempotency key still counts toward the submission limit.
+  </Accordion>
+  <Accordion title="too_many_generations">
+    The account has too many queued or working recordings. Let one finish before you submit more. Studio has a separate limit of 30 submissions per minute, but Studio and the API share the recording queue.
+  </Accordion>
+</AccordionGroup>
 
 ## Retry safely
 
-Send a unique `Idempotency-Key` with each new recording. If the connection drops, resend the same request with the same key. Audixa returns the original ID. Reusing a key with a changed script returns `409`. Use 1 to 200 visible ASCII characters without spaces.
+Send a unique `Idempotency-Key` with each new recording. Use 1 to 200 visible ASCII characters without spaces. If the connection drops, resend the same request with the same key. Audixa returns the original ID. Reusing the key with a changed script returns `409`.

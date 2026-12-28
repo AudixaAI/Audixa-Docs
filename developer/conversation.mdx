@@ -1,7 +1,7 @@
 ---
 title: Generate conversation
 openapi: /openapi.json POST /conversation
-description: "Combine several speakers in one recording. Sending this request uses Studio credits."
+description: "Combine several speakers in one recording. Requires an active plan and uses Studio credits."
 ---
 
-[Write the turns](/developer/dialogue) in speaking order, then use the returned `id` to [check progress and download the recording](/developer/generations).
+Speech and conversation share your [plan’s submission limit](/developer/rate-limits). [Write the turns](/developer/dialogue) in speaking order, then use the returned `id` to [check progress and download the recording](/developer/generations).

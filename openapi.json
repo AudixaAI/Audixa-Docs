@@ -85,8 +85,8 @@
                   ],
                   "properties": {
                     "credits": {
-                      "type": "integer",
-                      "description": "Prepaid credits available to spend. Audixa excludes credits held for unfinished recordings and releases unused holds after processing.",
+                      "type": ["integer", "null"],
+                      "description": "Prepaid credits available to spend, or null during a free trial. Audixa excludes credits held for unfinished recordings and releases unused holds after processing.",
                       "example": 12345
                     }
                   }
@@ -486,7 +486,7 @@
           },
           "text": {
             "type": "string",
-            "description": "Words to read aloud. Starter allows 5,000 characters per request, Creator 20,000 and Pro 60,000. Include spoken text even when using delivery cues.",
+            "description": "Words to read aloud. Starter allows 5,000 characters per request, Creator and Legacy Starter 20,000, and Pro 60,000. Include spoken text even when using delivery cues.",
             "minLength": 1,
             "maxLength": 60000,
             "example": "You came back."
@@ -540,7 +540,7 @@
         "properties": {
           "turns": {
             "type": "array",
-            "description": "Lines in speaking order. Reuse a voice ID when a speaker returns. Starter allows 50 turns, 4 voices and 5,000 characters in total. Creator allows 200 turns, 10 voices and 20,000 characters. Pro allows 500 turns, 30 voices and 60,000 characters.",
+            "description": "Lines in speaking order. Reuse a voice ID when a speaker returns. Starter allows 50 turns, 4 voices and 5,000 characters in total. Creator and Legacy Starter allow 200 turns, 10 voices and 20,000 characters. Pro allows 500 turns, 30 voices and 60,000 characters.",
             "minItems": 1,
             "maxItems": 500,
             "items": {
@@ -795,7 +795,7 @@
         }
       },
       "PaymentRequired": {
-        "description": "Start a plan (`plan_required`) or add [credits](/developer/credits) to cover the recording (`insufficient_minutes`).",
+        "description": "Check [plan access and credits](/developer/credits-and-usage). `plan_required` means the account needs an active plan. `insufficient_minutes` means the available credits cannot cover this script.",
         "content": {
           "application/json": {
             "schema": {
@@ -859,7 +859,7 @@
         }
       },
       "RateLimited": {
-        "description": "Wait for the number of seconds in `Retry-After` before trying again. See [rate limits](/developer/rate-limits).",
+        "description": "The [account limit](/developer/rate-limits) is 600 requests per minute, including up to 30 voice lists. Wait for the number of seconds in `Retry-After` before trying again.",
         "content": {
           "application/json": {
             "schema": {
@@ -885,7 +885,7 @@
         }
       },
       "Busy": {
-        "description": "You reached a [request limit](/developer/rate-limits) (`rate_limited`) or have too many unfinished recordings (`too_many_generations`). Wait for `Retry-After` seconds.",
+        "description": "Speech and conversation share a [per-minute submission limit](/developer/rate-limits) of 15 on Starter, 60 on Creator and 150 on Pro. For `rate_limited`, wait `Retry-After` seconds. For `too_many_generations`, also let a queued or working recording finish.",
         "content": {
           "application/json": {
             "schema": {

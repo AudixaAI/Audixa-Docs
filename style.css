@@ -94,3 +94,18 @@ html.dark {
   .ax-player button {width:40px;height:40px}
   #content h2 {font-size:22px}
 }
+
+/* Let short plan values fit side by side on phones. */
+#content:has(#compare-plans, #limits-per-minute, #api-access) table td {min-width:0}
+@media (max-width:640px) {
+  #content:has(#compare-plans, #limits-per-minute, #api-access) table :is(th,td) {
+    padding-inline:4px;
+    font-size:13px;
+    line-height:1.45;
+    vertical-align:top;
+  }
+  #content:has(#compare-plans, #limits-per-minute) table td:not(:first-child) {
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+}
