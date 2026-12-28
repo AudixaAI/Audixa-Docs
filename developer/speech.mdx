@@ -1,7 +1,7 @@
 ---
 title: Generate speech
 openapi: /openapi.json POST /speech
-description: "Read a script in one voice. Sending this request uses Studio credits."
+description: "Read a script in one voice. Requires an active plan and uses Studio credits."
 ---
 
-Save the returned `id` to [check progress and download the recording](/developer/generations). For multiple speakers, use [Generate conversation](/developer/conversation).
+Speech and conversation share your [plan’s submission limit](/developer/rate-limits). Save the returned `id` to [check progress and download the recording](/developer/generations). For multiple speakers, use [Generate conversation](/developer/conversation).
