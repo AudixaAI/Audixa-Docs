@@ -8,6 +8,12 @@ description: "Use one private API key for all five endpoints."
 
 In Studio, open [Profile → API](https://audixa.ai/api), select **Create API key** and copy the value. You’ll see the full key once. Store it in a server-side environment variable named `AUDIXA_API_KEY`.
 
+If you used Audixa 2.0, create a new key in Studio. Keys from the previous API don’t work with these endpoints.
+
+## What your key can access
+
+A key lets you list voices, check credits and retrieve your account’s API recordings without a subscription. Creating audio requires an [active plan and available credits](/developer/credits-and-usage). All clients using your key share the same [rate limits](/developer/rate-limits).
+
 ## Set the base URL
 
 <CodeGroup>

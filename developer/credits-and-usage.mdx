@@ -1,12 +1,31 @@
 ---
-title: Credits and usage
+title: API access and credits
 icon: wallet
-description: "Studio and the API draw from the same prepaid balance."
+description: "Check which requests need a plan and how API recordings affect your Studio balance."
 ---
+
+## API access
+
+Every endpoint requires a valid [API key](/developer/authentication). Starter and Creator both include API generation. Your plan sets the [submission and script limits](/developer/rate-limits).
+
+| Action | Access | Credit cost |
+| --- | --- | --- |
+| [List voices](/developer/voices) or [get credits](/developer/credits) | API key | Free |
+| [Check status or download audio](/developer/generations) | API key for the account that submitted the recording | Free |
+| [Generate speech](/developer/speech) or [generate a conversation](/developer/conversation) | API key, active plan and enough credits | Based on usage |
+
+You can still use the read endpoints after a plan ends. Only recordings submitted through the API are accessible by ID. Download completed audio before its 30-day expiry.
 
 ## Before you generate
 
-An active Studio plan is required. Read your [available credits](/developer/credits) before a large job. Audixa sets aside an estimate when it accepts a script, so your available balance can drop while a recording is in progress.
+[Compare plan prices and allowances](/studio/billing#compare-plans). Studio and the API spend the same credits. A minute of standard speech uses about 1,000 credits. Expressive delivery can cost more.
+
+Check [available credits](/developer/credits) before a large job. Audixa reserves credits when it accepts a script, so the available balance can drop while a recording is in progress. A positive balance alone doesn’t grant generation access.
+
+<Accordion title="Why did my request return 402?">
+  - `plan_required` means you need an active plan. Check [Billing](https://audixa.ai/billing) for the plan’s end date.
+  - `insufficient_minutes` means there aren’t enough available credits for this script. Wait for other jobs to settle, shorten the script or [add credits](/studio/billing#add-credits-or-change-plans).
+</Accordion>
 
 ## After a recording finishes
 

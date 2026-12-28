@@ -4,7 +4,9 @@ openapi: /openapi.json GET /generations/{id}
 description: "Check a recording’s status, read its final charge and download the audio."
 ---
 
-Poll every two seconds until `status` is `done` or `failed`. When `done`, fetch `audio_url` with the same bearer key.
+Poll every two seconds until `status` is `done` or `failed`. When `done`, fetch `audio_url` with a valid bearer key for the same account.
+
+Status checks and downloads use no credits. Both count toward the [account request limit](/developer/rate-limits). Download your file within 30 days.
 
 <Accordion title="Download the audio with cURL" icon="download">
   Set `ID` to the generation UUID. Change the file extension to `.wav` for WAV recordings.

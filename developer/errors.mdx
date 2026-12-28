@@ -38,14 +38,15 @@ A rejected request returns an `error` object. Use `code` in your application and
 | --- | --- | --- |
 | 400 | `invalid` | Check that your client sent a readable request body. |
 | 401 | `invalid_api_key` | Check the [bearer key](/developer/authentication) and replace any revoked key. |
-| 402 | `plan_required`, `insufficient_minutes` | Activate a plan or check [available credits](/developer/credits). |
+| 402 | `plan_required` | Check your [plan status](https://audixa.ai/billing). A top-up alone cannot enable generation. |
+| 402 | `insufficient_minutes` | Check [available credits](/developer/credits), then shorten the script or top up. |
 | 404 | `not_found` | Use an API recording from this account. For downloads, check completion and expiry. |
 | 405 | `method_not_allowed` | Use the HTTP method shown on the endpoint page. |
 | 409 | `idempotency_mismatch` | Use a fresh idempotency key for a changed request. |
 | 413 | `too_large` | Keep the JSON body within 1 MiB. |
 | 416 | — | Request a byte range within the audio file or omit `Range`. The body can be empty. |
 | 422 | `invalid` | Check `error.fields` when present. In the example, `turns.1.voice` refers to the second turn. |
-| 429 | `rate_limited`, `too_many_generations` | Wait `error.retry_after` seconds before [retrying](/developer/rate-limits). |
+| 429 | `rate_limited`, `too_many_generations` | Wait `error.retry_after` seconds. For a full queue, let a recording finish before [retrying](/developer/rate-limits#handle-a-429). |
 | 500 | `internal` | Retry with the same idempotency key. |
 | 503 | `not_configured`, `maintenance` | Wait until the service is available again. |
 
