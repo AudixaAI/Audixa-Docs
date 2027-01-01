@@ -576,11 +576,10 @@
           },
           "kind": {
             "type": "string",
-            "description": "Source of the voice. Cloned, designed and remixed voices are private to your account.",
+            "description": "Source of the voice. Designed and remixed voices are private to your account.",
             "enum": [
               "built_in",
               "library",
-              "cloned",
               "designed",
               "remixed"
             ]
